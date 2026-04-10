@@ -31,9 +31,13 @@ def create_label(service: Resource, label_name: str) -> str:
     return response["id"]
 
 
-def get_or_create_substack_label(service: Resource) -> str:
-    label_id = find_label_id(service=service, label_name=SUBSTACK_LABEL_NAME)
+def get_or_create_label(service: Resource, label_name: str) -> str:
+    label_id = find_label_id(service=service, label_name=label_name)
     if label_id:
         return label_id
 
-    return create_label(service=service, label_name=SUBSTACK_LABEL_NAME)
+    return create_label(service=service, label_name=label_name)
+
+
+def get_or_create_substack_label(service: Resource) -> str:
+    return get_or_create_label(service=service, label_name=SUBSTACK_LABEL_NAME)

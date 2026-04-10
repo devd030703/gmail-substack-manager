@@ -10,6 +10,7 @@ from googleapiclient.discovery import Resource, build
 
 from gmail_substack_manager.config import (
     BATCH_MODIFY_CHUNK_SIZE,
+    CLEAR_IMPORTANT_BATCH_MODIFY_CHUNK_SIZE,
     SEARCH_PAGE_SIZE,
     USER_ID,
 )
@@ -256,6 +257,27 @@ def batch_add_label(
                 body={
                     "ids": chunk,
                     "addLabelIds": [label_id],
+                },
+            )
+            .execute()
+        )
+
+
+def batch_remove_label(
+    service: Resource,
+    message_ids: list[str],
+    label_id: str,
+) -> None:
+    for start in range(0, len(message_ids), CLEAR_IMPORTANT_BATCH_MODIFY_CHUNK_SIZE):
+        chunk = message_ids[start : start + CLEAR_IMPORTANT_BATCH_MODIFY_CHUNK_SIZE]
+        (
+            service.users()
+            .messages()
+            .batchModify(
+                userId=USER_ID,
+                body={
+                    "ids": chunk,
+                    "removeLabelIds": [label_id],
                 },
             )
             .execute()
